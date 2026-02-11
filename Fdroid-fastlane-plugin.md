@@ -763,7 +763,8 @@ With the Repo created, it is only necessary to deploy it so that other users can
 
 For that, make sure nginx is installed, we will verify using this command
  
-```nginx -v
+```bash
+nginx -v
 nginx version: nginx/1.18.0
 ```
 if it is not installed, you can install nginx using the apt package manager using the following command 
@@ -779,4 +780,6 @@ This will be the directory containing our fdroid repository.
 
 your `/var/www/` should contain the `fdroid` directory
 
+After creating the directory, we go to where our fdroid repository is then open the `config.yaml` to add rsync and SCP configuration options.
+ 
 
