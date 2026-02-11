@@ -315,3 +315,140 @@ $ [✔] 🚀
 [!] Could not find lane 'ios fdroid'. Available lanes: ios custom_lane
 ```
 You have successfully installed the F-Droid Fastlane plugin. Congratulations!
+
+
+### How-to set up F-Droid Nightly on Github
+
+This section shows you how you can create a nightly repo for your app on Github. This is important especially if you want first adopters of your app to keep up with its development efforts.
+
+Here are the steps to go about it.
+
+#### Add the Github nightly lane to Fastfile
+
+In the root of the project where the `F-Droid Fastlane Plugin` is installed, open the `fastlane/Fastfile` and add the following content
+
+```
+desc "set up nightly repo on Github"
+  lane :fdroid_nightly_github do
+    fdroid_set_up_nightly_repo_on_github
+  end
+```
+
+The contents of the updated `fastlane/Fastfile` should be as below.
+
+```Fastfile
+default_platform(:ios)
+
+platform :ios do
+  desc "Description of what the lane does"
+  lane :custom_lane do
+    # add actions here: https://docs.fastlane.tools/actions
+  end
+
+  desc "Open issue to have app packaged on F-Droid"
+  lane :request_app_on_fdroid do
+    fdroid_request_app_for_packaging
+  end
+
+  desc "create F-Droid repo"
+  lane :create_repo do
+    sh("fdroid init")
+  end
+
+  desc "update fdroid repo"
+  lane :update_repo do
+    sh("fdroid update && fdroid update -c")
+  end
+
+ desc "deploy repo"
+ lane :deploy_repo do
+   sh("fdroid deploy -v")
+ end
+
+desc "add repo to appiverse"
+lane :appiverse do
+  fdroid_submit_repo_to_dapper_registry
+ end
+
+desc "set up nightly on Github"
+  lane :fdroid_nightly_github do
+    fdroid_set_up_nightly_repo_on_github
+  end
+end
+```
+
+#### Generate Keystore with keytool
+
+In the root of the project `fastlane-directory/`, generate a keystore that will be used to deploy the F-Droid nightly repo. This keystore can be generated with the command below.
+```
+keytool -genkeypair -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -keystore sample.jks -validity
+ 100000 -noprompt
+```
+
+##### The output will be somewhat as below.
+
+```bash
+$ keytool -genkeypair -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -keystore sample.jks -validity 100000 -noprompt
+
+Enter the distinguished name. Provide a single dot (.) to leave a sub-component empty or press ENTER to use the default value in braces.
+What is your first and last name?
+  [Unknown]:
+What is the name of your organizational unit?
+  [Unknown]:
+What is the name of your organization?
+  [Unknown]:
+What is the name of your City or Locality?
+  [Unknown]:
+What is the name of your State or Province?
+  [Unknown]:
+What is the two-letter country code for this unit?
+  [Unknown]:
+Is CN=Unknown, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown correct?
+  [no]:  yes
+
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 100,000 days
+	for: CN=Unknown, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+```
+The name of the keystore will be `sample.jks` .
+
+You can confirm it's there by lsiting the contents of your directory
+
+Note the file path including the keystore name.
+
+
+### Generate a Github API token
+
+Head over to [Github](https://github.com) then sign into your account.
+
+In the upper-right corner of any GitHub page, click your profile picture.
+
+Select Settings from the dropdown.
+
+Scroll down and, on the left sidebar, click Developer settings.
+
+In Developer settings, select Personal access tokens from the sidebar. Click on Tokens (classic) and then click Generate new token.
+
+Generate New Token (Classic)
+
+Give the token a descriptive name, such as "Git CLI Token", so you can remember why you created it.
+
+Choose the scopes or permissions to grant this token. Select the workflow scope for GitHub Actions. This is important because F-Droid nightly creates a Github action.
+
+After selecting your desired scopes, click Generate token at the bottom of the page.
+
+Once the token is generated, copy it immediately. You won't be able to view the token again after you leave the page.
+
+Save the token in a secure location, like a password manager.Generate a Github API token
+
+Head over to [Github](https://github.com/) then sign into your account.
+In the upper-right corner of any GitHub page, click your profile picture.
+Select Settings from the dropdown.
+Scroll down and, on the left sidebar, click Developer settings.
+In Developer settings, select Personal access tokens from the sidebar.
+Click on Tokens (classic) and then click Generate new token.
+Generate New Token (Classic)
+Give the token a descriptive name, such as "Git CLI Token", so you can remember why you created it.
+Choose the scopes or permissions to grant this token. Select the workflow scope for GitHub Actions. This is important because F-Droid nightly creates a Github action.
+After selecting your desired scopes, click Generate token at the bottom of the page.
+Once the token is generated, copy it immediately. You won't be able to view the token again after you leave the page.
+Save the token in a secure location, like a password manager.
